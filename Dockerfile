@@ -1,4 +1,5 @@
-FROM debian:trixie-slim
+ARG DEBIAN_RELEASE
+FROM debian:$DEBIAN_RELEASE-slim
 
 RUN ["/bin/bash", "-c", "mkdir /transmission/{,download,watch,incomplete,config}"]
 
