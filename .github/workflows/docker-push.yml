@@ -3,31 +3,40 @@ name: Build and push Docker image
 on:
   push:
   workflow_dispatch:
+  schedule:
+    - cron: 0 6 * * 1
 
 jobs:
   docker:
+    strategy:
+      matrix:
+        debian_release:
+          - trixie
+          - forky
     runs-on: ubuntu-latest
     steps:
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-qemu-action@v4.4.0
+      - uses: docker/setup-buildx-action@v4.4.1
+      - uses: docker/login-action@v4.8.0
         with:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/metadata-action@v5
+      - uses: docker/metadata-action@v6.2.0
         id: meta
         with:
           images: ${{ github.repository }}
           tags: |
             type=ref,event=branch
-            type=raw,value=latest,enable={{is_default_branch}}
-      - uses: actions/checkout@v4
+            type=raw,value=${{ matrix.debian_release}}-latest,enable={{is_default_branch}}
+      - uses: actions/checkout@v7.0.1
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         env:
           DOCKER_BUILD_RECORD_UPLOAD: false
           DOCKER_BUILD_SUMMARY: false
         with:
+          build-args: |
+            DEBIAN_RELEASE=${{ matrix.debian_release }}
           context: .
           provenance: false
           push: ${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}
