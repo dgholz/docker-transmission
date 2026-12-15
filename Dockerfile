@@ -2,11 +2,10 @@ FROM debian:trixie-slim
 
 RUN ["/bin/bash", "-c", "mkdir /transmission/{,download,watch,incomplete,config}"]
 
-RUN apt-get update --quiet=2 && \
+RUN --mount=type=tmpfs,target=/va/lib/apt/lists apt-get update --quiet=2 && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --quiet=2 --no-install-recommends \
       transmission-daemon \
-    && \
-    apt-get clean && rm -rf /var/lib/apt/lists
+    && apt-get clean
 
 ENV TRANSMISSION_HOME=/transmission/config
 # Transmission HTTP interface
